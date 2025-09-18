@@ -1,0 +1,112 @@
+# Enum System Workflow Diagram
+
+## 🔄 Complete Data Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           MOBILE APP USER INTERFACE                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        USER SELECTS PRODUCT ATTRIBUTES                     │
+│                                                                             │
+│  Product: "GP Coil"     Company: "JSW"     Grade: "Prime"                  │
+│  Color: "Blue"          Coating: "70"      Temper: "Full Hard"             │
+│  Guard Film: "Without"                                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        MOBILE APP INTERNAL VALUES                          │
+│                                                                             │
+│  product: 'gp_coil'     company: 'jsw'     grade: 'prime'                  │
+│  color: 'blue'          coating: '70'      temper: 'full_hard'             │
+│  guardFilm: 'without'                                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           ENUM MAPPING SYSTEM                              │
+│                                                                             │
+│  mapToDatabaseValues() function converts:                                  │
+│                                                                             │
+│  'gp_coil'  →  'GPC'        (Database inconsistency handled)              │
+│  'jsw'      →  'JSW'        (Standard mapping)                            │
+│  'prime'    →  'PRIME'      (Standard mapping)                            │
+│  'blue'     →  'BLUE'       (Standard mapping)                            │
+│  '70'       →  '70'         (No change needed)                            │
+│  'full_hard' → 'FULL HARD'  (Standard mapping)                            │
+│  'without'  →  'WITHOUT'    (Standard mapping)                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           DATABASE QUERY                                   │
+│                                                                             │
+│  Firebase Firestore Query:                                                 │
+│                                                                             │
+│  WHERE product = 'GPC'                                                     │
+│  AND company = 'JSW'                                                       │
+│  AND grade = 'PRIME'                                                       │
+│  AND color = 'BLUE'                                                        │
+│  AND coating = '70'                                                        │
+│  AND temper = 'FULL HARD'                                                  │
+│  AND guardFilm = 'WITHOUT'                                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           DATABASE RESPONSE                                │
+│                                                                             │
+│  Stock Found:                                                              │
+│  {                                                                          │
+│    product: 'GPC',                                                         │
+│    company: 'JSW',                                                         │
+│    totalWeight: 200000,                                                    │
+│    holdWeight: 50000,                                                      │
+│    availableWeight: null  ← This is why we calculate it                    │
+│  }                                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        AVAILABLE WEIGHT CALCULATION                        │
+│                                                                             │
+│  availableWeight = totalWeight - holdWeight                                │
+│  availableWeight = 200000 - 50000 = 150000 kg                             │
+│                                                                             │
+│  Stock Status: AVAILABLE (150,000 kg)                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           MOBILE APP DISPLAY                               │
+│                                                                             │
+│  Product: "GP Coil"        ← Display name (user-friendly)                  │
+│  Company: "JSW"            ← Display name (user-friendly)                  │
+│  Grade: "Prime"            ← Display name (user-friendly)                  │
+│  Color: "Blue"             ← Display name (user-friendly)                  │
+│  Coating: "70"             ← Display name (user-friendly)                  │
+│  Temper: "Full Hard"       ← Display name (user-friendly)                  │
+│  Guard Film: "Without"     ← Display name (user-friendly)                  │
+│                                                                             │
+│  Stock Status: ✅ Available (150,000 kg)                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+## 🎯 Key Points
+
+1. **User Interface**: Shows friendly names like "GP Coil"
+2. **Internal Processing**: Uses consistent IDs like 'gp_coil'
+3. **Database Mapping**: Handles inconsistencies like 'gp_coil' → 'GPC'
+4. **Database Query**: Uses mapped values for accurate results
+5. **Weight Calculation**: Calculates availableWeight = totalWeight - holdWeight
+6. **Display**: Shows user-friendly names and calculated weights
+
+## 🔧 Why This System Works
+
+- **Consistency**: Same mapping logic everywhere
+- **Type Safety**: Enum prevents invalid values
+- **Maintainability**: Single place to update mappings
+- **Error Prevention**: Handles database inconsistencies automatically
+- **User Experience**: Always shows friendly names to users
